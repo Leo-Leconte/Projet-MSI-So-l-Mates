@@ -2,20 +2,39 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %} Site des Soûl-Mates {% endblock %}</title>
+    <title>{% block title %}Site des Soûl-Mates{% endblock %}</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
 </head>
-<body>
-    <nav>
-        <a href="{{ url_for('index') }}">Accueil</a>
-        <a href="{{ url_for('cocktails') }}">Jeu du cocktail</a>
+<body class="layout">
+
+    <nav class="navbar has-background-dark" role="navigation" aria-label="main navigation">
+        <div class="navbar-brand">
+            <a class="navbar-item has-text-white" href="{{ url_for('index') }}">
+                🍸 Soûl-Mates
+            </a>
+        </div>
+
+        <div class="navbar-menu">
+            <div class="navbar-start">
+                <a class="navbar-item has-text-white" href="{{ url_for('cocktails') }}">Jeu du cocktail</a>
+            </div>
+        </div>
     </nav>
 
-    <main>
-        {% block content %}{% endblock %}
+    <main class="section content-wrapper">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
     </main>
 
-    <footer>
-        <p>2025 - Soûl-Mates</p>
+    <footer class="footer has-background-dark has-text-white">
+        <div class="content has-text-centered">
+            <p>© 2025 - Soûl-Mates</p>
+        </div>
     </footer>
+
 </body>
 </html>
