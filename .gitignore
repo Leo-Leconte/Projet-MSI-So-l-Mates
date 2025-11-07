@@ -1,6 +1,8 @@
 # Created by https://www.toptal.com/developers/gitignore/api/pycharm,python,flask
 # Edit at https://www.toptal.com/developers/gitignore?templates=pycharm,python,flask
 
+.idea/projet-msi-soul-mates.iml
+
 ### Flask ###
 instance/*
 !instance/.gitignore
@@ -249,10 +251,10 @@ fabric.properties
 ### PyCharm Patch ###
 # Comment Reason: https://github.com/joeblau/gitignore.io/issues/186#issuecomment-215987721
 
-# *.iml
-# modules.xml
-# .idea/misc.xml
-# *.ipr
+*.iml
+modules.xml
+.idea/misc.xml
+*.ipr
 
 # Sonarlint plugin
 # https://plugins.jetbrains.com/plugin/7973-sonarlint
