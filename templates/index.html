@@ -1,7 +1,50 @@
 {% extends "base.html" %}
 
-{% block title %}Accueil - Soûl-Mates {% endblock %}
+{% block title %}Accueil - Soûl-Mates{% endblock %}
 
 {% block content %}
-<h1> Bienvenue bg</h1>
+<section class="section">
+    <div class="container has-text-centered">
+        <h1 class="title">Bienvenue sur Soûl-Mates </h1>
+        <h2 class="subtitle">Teste tes connaissances en cocktails et devine les recettes secrètes !</h2>
+        <a href="{{ url_for('form') }}" class="button custom-button is-large mt-5">
+            Commencer à deviner !
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="columns is-multiline is-centered">
+            <div class="column is-half">
+                <div class="box custom-box has-text-centered">
+                    <h3 class="title is-4">Comment ça marche ?</h3>
+                    <p>Chaque tour, on te montre une image et un nom de cocktail. Ton but, retrouver tous les ingrédients du cocktail !</p>
+                    <p>Tu as 180 secondes pour trouver. Plus tu es rapide, plus tu as de point, plus tu impressionnes les filles de ta region. 😉</p>
+                </div>
+            </div>
+            <div class="column is-half">
+                <div class="box custom-box has-text-centered">
+                    <h3 class="title is-4">Pour qui ?</h3>
+                    <p> Pour les +18 only ! (bah oui l'alcool, c'est pour les grands)</p>
+                    <p> Que tu sois débutant ou expert en cocktails, ce jeu est fait pour toi.</p>
+                    <p> Ce jeu est parfait pour découvrir de nouveaux cocktails.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container has-text-centered">
+        <div class="box custom-box">
+            <h3 class="title is-4">Nos conseils pour gagner</h3>
+            <ul>
+                <li>Apprends tous les cocktails par cœur !</li>
+                <li>Boit un max de cocktails différents ! (Avec modération bien sûr 😉)</li>
+                <li>Try-hard un max pour monter le classement et impressionner tous tes amis !</li>
+            </ul>
+        </div>
+    </div>
+</section>
 {% endblock %}
