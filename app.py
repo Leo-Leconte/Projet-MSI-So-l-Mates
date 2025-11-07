@@ -64,7 +64,6 @@ if __name__ == '__main__':
 def cocktails():
     url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
     r = requests.get(url)
-    print(r.text)
     return r.json()['drinks'][0]['strDrink']
 
 #code de Max
@@ -99,7 +98,6 @@ def form():
 
         all_ingredients_set = extract_ingredients(cocktail_data)
 
-        # Correction : Stocker le nom complet pour l'affichage final
         session['cocktail_name'] = cocktail_data['strDrink'].strip().lower()
         session['cocktail_full_name'] = cocktail_data['strDrink'].strip()
         session['cocktail_image_url'] = cocktail_data.get('strDrinkThumb') or None
@@ -115,25 +113,12 @@ def form():
     missed_guesses = session['missed_guesses']
     attempts = session['attempts']
 
-    # Récupération des noms complets pour l'affichage (important pour game_over)
     cocktail_full_name = session.get('cocktail_full_name')
     cocktail_image_url = session.get('cocktail_image_url')
 
     if form.validate_on_submit():
         user_input = form.guess.data.strip().lower()
         session['attempts'] += 1
-
-        # --- CAS A : DEVINER LE COCKTAIL (VICTOIRE) ---
-        if len(found_ingredients) == len(all_ingredients):
-            message = f"🎉 Gagné en {attempts + 1} essais !"
-
-            final_ingredients = all_ingredients
-            session.clear()
-
-            return render_template('form.html', form=form, message=message, game_over=True,
-                                   final_ingredients=final_ingredients,
-                                   cocktail_full_name=cocktail_full_name,
-                                   cocktail_image_url=cocktail_image_url)
 
         matched_ingredient = None
         for ingredient_recipe in all_ingredients:
@@ -142,16 +127,26 @@ def form():
                 break
 
         if matched_ingredient:
-
             ingredient_formatted = matched_ingredient.title()
 
             if ingredient_formatted not in found_ingredients:
                 found_ingredients.append(ingredient_formatted)
                 session['found_ingredients'] = found_ingredients
 
-                message = f"✅ **Oui !** Le cocktail contient du {ingredient_formatted} (vous avez trouvé '{user_input}' qui est dans la recette)."
+                if len(found_ingredients) == len(all_ingredients):
+                    message = f"🎉 Gagné ! Vous avez trouvé tous les ingrédients en {attempts} essais ! C'était le {cocktail_full_name}."
+                    final_ingredients = all_ingredients
+                    session.clear()
+
+                    return render_template('form.html', form=form, message=message, game_over=True,
+                                           final_ingredients=final_ingredients,
+                                           cocktail_full_name=cocktail_full_name,
+                                           cocktail_image_url=cocktail_image_url)
+
+                message = f"✅ Oui ! Le cocktail contient du {ingredient_formatted} (vous avez trouvé '{user_input}' qui est dans la recette)."
+
             else:
-                message = f"🤔 Vous avez déjà trouvé le {ingredient_formatted}."
+                message = f"🤔 Vous avez déjà trouvé le **{ingredient_formatted}**."
 
         else:
             message = f"❌ Ce n'est pas un ingrédient de la recette."
