@@ -54,9 +54,6 @@ def afficher_scores():
     con.close()
     return render_template('creationJoueur.html', joueurs=joueurs)
 
-if __name__ == '__main__':
-    app.run()
-
 
 # code de Léo
 @app.route('/cocktails')
@@ -174,3 +171,6 @@ def abandon_game():
     session.clear()
     # Redirige vers la route du formulaire qui initialisera une nouvelle partie
     return redirect(url_for('form'))
+
+if __name__ == '__main__':
+    app.run()
