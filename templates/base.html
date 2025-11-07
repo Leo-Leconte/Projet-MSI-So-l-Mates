@@ -20,6 +20,7 @@
             <div class="navbar-start">
                 <a class="navbar-item has-text-white" href="{{ url_for('cocktails') }}">Jeu du cocktail</a>
                 <a class="navbar-item has-text-white" href="{{ url_for('afficher_scores') }}">Classement</a>
+                <button id="toggle-theme" class="button is-small is-rounded is-light">🌙 Mode nuit</button>
             </div>
         </div>
     </nav>
@@ -35,6 +36,23 @@
             <p>© 2025 - Soûl-Mates</p>
         </div>
     </footer>
+    <script>
+        const toggleBtn = document.getElementById('toggle-theme');
+        const body = document.body;
+
+        // Appliquer le thème sauvegardé
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            toggleBtn.textContent = '☀️ Mode jour';
+        }
+
+        toggleBtn.addEventListener('click', () => {
+        body.classList.toggle('dark-mode');
+        const isDark = body.classList.contains('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        toggleBtn.textContent = isDark ? '☀️ Mode jour' : '🌙 Mode nuit';
+        });
+    </script>
 
 </body>
 </html>

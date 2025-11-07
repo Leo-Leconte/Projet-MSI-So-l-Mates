@@ -6,6 +6,9 @@
     --bg-dark: #141619;
     --bg-box: #1c1e22;
     --text-light: #e8e8e8;
+    --bg-light: #f5f5f5;
+    --bg-box-light: #ffffff;
+    --text-dark: #222;
 }
 
 /* --- Layout global --- */
@@ -19,8 +22,8 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: var(--bg-dark);
-    color: var(--text-light);
+    background-color: var(--bg-light);
+    color: var(--text-dark);
     font-family: "Poppins", sans-serif;
 }
 
@@ -137,3 +140,41 @@ a:hover {
     margin: 0 auto;
 }
 
+.dark-mode {
+  background-color: #121212;
+  color: #e0e0e0;
+
+}
+
+.dark-mode {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+.dark-mode .navbar,
+.dark-mode .footer {
+  background-color: #0f1012 !important;
+  color: #e0e0e0;
+}
+
+.dark-mode .custom-box {
+  background-color: #1c1e22 !important;
+}
+
+.dark-mode .custom-table {
+  color: #e0e0e0;
+}
+
+.dark-mode input,
+.dark-mode button {
+  background-color: #2c2c2c;
+  color: #e0e0e0;
+  border-color: #444;
+}
+
+#toggle-theme {
+   position: fixed;
+   top: 0.6rem;
+   right: 1rem;
+   z-index: 1000;
+}
