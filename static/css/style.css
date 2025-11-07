@@ -43,11 +43,11 @@ a:hover {
 
 /* --- Navbar et footer --- */
 .navbar, .footer {
-    background-color: #0f1012;
+    background-color: #aeaeae;
 }
 
 .navbar-item.has-text-white:hover {
-    color: var(--accent-hover);
+    color: var(--accent-hover) !important;
 }
 
 /* --- Footer collé en bas --- */
@@ -56,20 +56,19 @@ a:hover {
     padding: 1.5rem 1rem;
     text-align: center;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    color: var(--text-light);
     background-color: #0f1012;
 }
 
 /* --- Box principale --- */
 .custom-box {
     border-radius: 18px;
-    background-color: var(--bg-box);
+    background-color: var(--bg-box) !important;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
 }
 
 /* --- Titre --- */
 .title {
-    color: var(--accent-hover);
+    color: var(--accent-hover) !important;
     text-shadow: 0 0 8px rgba(203, 163, 92, 0.25);
 }
 
@@ -100,9 +99,9 @@ a:hover {
 
 .custom-table td,
 .custom-table th {
-    text-align: center ;
-    vertical-align: middle;
-    border: none;
+    text-align: center  !important;
+    vertical-align: middle !important;
+    border: none !important;
     padding: 0.8rem 1rem;
 }
 
@@ -141,24 +140,19 @@ a:hover {
 }
 
 .dark-mode {
-  background-color: #121212;
+  background-color: var(--bg-dark);
   color: #e0e0e0;
 
-}
-
-.dark-mode {
-  background-color: #121212;
-  color: #e0e0e0;
 }
 
 .dark-mode .navbar,
 .dark-mode .footer {
-  background-color: #0f1012;
+  background-color: #0f1012 !important;
   color: #e0e0e0;
 }
 
 .dark-mode .custom-box {
-  background-color: #1c1e22;
+  background-color: #1c1e22 !important;
 }
 
 .dark-mode .custom-table {
