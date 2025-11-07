@@ -2,9 +2,6 @@ import requests
 from flask import Flask, request, render_template, redirect, url_for
 import sqlite3
 import os
-import threading
-import time
-
 
 app = Flask(__name__)
 
@@ -65,7 +62,3 @@ def cocktails():
     r = requests.get(url)
     print(r.text)
     return r.json()['drinks'][0]['strDrink']
-
-
-
-
