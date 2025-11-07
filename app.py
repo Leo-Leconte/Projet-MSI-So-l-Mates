@@ -44,14 +44,14 @@ def ajouter_joueur():
     con.close()
     return redirect(url_for('afficher_scores'))
 
-#@app.route('/scores')
-#def afficher_scores():
-    #con = get_db_connection()
-    #cur = con.cursor()
-    #cur.execute('SELECT Nom, Score, Essais FROM Joueur ORDER BY Score DESC')
-    #joueurs = cur.fetchall()
-    #con.close()
-    #return render_template('creationJoueur.html', joueurs=joueurs)
+@app.route('/scores')
+def afficher_scores():
+    con = get_db_connection()
+    cur = con.cursor()
+    cur.execute('SELECT Nom, Score, Essais FROM Joueur ORDER BY Score DESC')
+    joueurs = cur.fetchall()
+    con.close()
+    return render_template('creationJoueur.html', joueurs=joueurs)
 
 if __name__ == '__main__':
     app.run()
@@ -64,8 +64,7 @@ def cocktails():
     url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
     r = requests.get(url)
     print(r.text)
-    return render_template('cocktails.html')
-    #return r.json()['drinks'][0]['strDrink']
+    return r.json()['drinks'][0]['strDrink']
 
 
 
