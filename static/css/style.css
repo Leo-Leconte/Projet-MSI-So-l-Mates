@@ -1,18 +1,135 @@
+/* --- Palette raffinée --- */
+/* Couleurs principales : tons de gris bleu et accents cuivrés */
+:root {
+  --accent: #cba35c;
+  --accent-hover: #d8b46e;
+  --bg-dark: #141619;
+  --bg-box: #1c1e22;
+  --text-light: #e8e8e8;
+}
+
+/* --- Layout global --- */
 html, body {
-    height: 100%;
-    margin: 0;
-}
-
-body.layout {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.content-wrapper {
-    flex: 1;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    background-color: #f9f9f9;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  font-family: "Poppins", sans-serif;
+}
+
+/* Le contenu principal prend toute la hauteur restante */
+main {
+  flex: 1;
+}
+
+/* --- Liens --- */
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+/* --- Navbar et footer --- */
+.navbar, .footer {
+  background-color: #0f1012 !important;
+}
+
+.navbar-item.has-text-white:hover {
+  color: var(--accent-hover) !important;
+}
+
+/* --- Footer collé en bas --- */
+.footer {
+  margin-top: auto;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-light);
+  background-color: #0f1012;
+}
+
+/* --- Box principale --- */
+.custom-box {
+  border-radius: 18px;
+  background-color: var(--bg-box) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* --- Titre --- */
+.title {
+  color: var(--accent-hover) !important;
+  text-shadow: 0 0 8px rgba(203, 163, 92, 0.25);
+}
+
+/* --- Tableau --- */
+.custom-table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  background: transparent;
+  color: var(--text-light);
+}
+
+.custom-table thead th {
+  background-color: #202225;
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  border: none;
+}
+
+.custom-table tbody tr {
+  background-color: rgba(255, 255, 255, 0.03);
+  transition: background-color 0.3s ease;
+}
+
+.custom-table tbody tr:hover {
+  background-color: rgba(203, 163, 92, 0.12);
+}
+
+.custom-table td,
+.custom-table th {
+  border: none !important;
+  padding: 0.8rem 1rem;
+}
+
+/* --- Formulaire --- */
+.custom-input {
+  background-color: #2a2c30;
+  border: 1px solid #3a3d42;
+  color: #fff;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.custom-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.15em rgba(203, 163, 92, 0.25);
+}
+
+.custom-button {
+  background-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  transition: 0.2s ease;
+}
+
+.custom-button:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+/* --- Table container centrée --- */
+.table-container {
+  max-width: 600px;
+  margin: 0 auto;
 }
