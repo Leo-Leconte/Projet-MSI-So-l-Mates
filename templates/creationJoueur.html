@@ -1,34 +1,56 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Scores des Joueurs</title>
-</head>
-<body>
-    <h1>Classement</h1>
-    <table border="1">
-        <tr>
-            <th>Nom</th>
-            <th>Score</th>
-            <th>Essais</th>
-        </tr>
-        {% if joueurs %}
-            {% for joueur in joueurs %}
-            <tr>
-                <td>{{ joueur[0] }}</td>
-                <td>{{ joueur[1] }}</td>
-                <td>{{ joueur[2] }}</td>
-            </tr>
-            {% endfor %}
-        {% else %}
-            <tr><td colspan="3">Aucun joueur enregistré</td></tr>
-        {% endif %}
-    </table>
+{% extends "base.html" %}
 
-    <h2>Ajouter un joueur</h2>
-    <form method="post" action="{{ url_for('ajouter_joueur') }}">
-        <input type="text" name="nom" placeholder="Nom" required>
-        <button type="submit">Ajouter</button>
-    </form>
-</body>
-</html>
+{% block title %}Classement - Soûl-Mates{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="box p-6 custom-box">
+      <h1 class="title has-text-centered has-text-light mb-5">🏆 Classement des Joueurs</h1>
+
+      <div class="table-container has-text-centered">
+        <table class="table is-narrow is-hoverable is-fullwidth custom-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Score</th>
+              <th>Essais</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if joueurs %}
+              {% for joueur in joueurs %}
+                <tr>
+                  <td>{{ joueur[0] }}</td>
+                  <td>{{ joueur[1] }}</td>
+                  <td>{{ joueur[2] }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="3" class="has-text-grey-light">Aucun joueur enregistré</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="my-5">
+
+      <div class="form-section has-text-centered">
+        <h2 class="subtitle has-text-light mb-4">Ajouter un joueur</h2>
+        <form method="post" action="{{ url_for('ajouter_joueur') }}" class="is-flex is-justify-content-center">
+          <div class="field has-addons is-justify-content-center">
+            <div class="control">
+              <input class="input is-medium custom-input" type="text" name="nom" placeholder="Nom du joueur" required>
+            </div>
+            <div class="control">
+              <button class="button is-medium custom-button">Ajouter</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
