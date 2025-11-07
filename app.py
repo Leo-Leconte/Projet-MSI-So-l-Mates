@@ -5,8 +5,8 @@ import os
 app = Flask(__name__)
 
 @app.route('/')
-def index():
-    return 'Hello World!'
+def index():  # put application's code here
+    return render_template('index.html')
 
 # Supprime la base à chaque lancement
 if os.path.exists('data.db'):
@@ -50,4 +50,14 @@ def afficher_scores():
     return render_template('creationJoueur.html', joueurs=joueurs)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
+
+
+# code de Léo
+@app.route('/cocktails')
+# Ma méthode permet d'afficher le nom d'un cocktail random !
+def cocktails():
+    url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
+    r = requests.get(url)
+    print(r.text)
+    return r.json()['drinks'][0]['strDrink']
