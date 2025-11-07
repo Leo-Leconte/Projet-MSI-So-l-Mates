@@ -61,5 +61,51 @@
                 </form>
             </section>
         {% endif %}
+    <!--Faudra suppr le br lol -->
+    <br>
+    <!--Tableau pour faire beau-->
+   <table border="solid">
+  <tr>
+    <th>Temps</th>
+    <th>Commentaire</th>
+    <th>Points</th>
+  </tr>
+  <tr>
+    <td>Moins de 30s</td>
+    <td>T'es trop chaud, ggz</td>
+    <td>3</td>
+  </tr>
+  <tr>
+    <td>Entre 30 et 90s</td>
+    <td>Bien joué, gg</td>
+    <td>2</td>
+  </tr>
+  <tr>
+    <td>Entre 90 et 180s</td>
+    <td>1 seul point...</td>
+    <td>1</td>
+  </tr>
+  <tr>
+    <td>Plus de 180s</td>
+    <td>Tu ne fais aucun effort, va réviser loser!</td>
+    <td>0</td>
+  </tr>
+</table>
+
+    <div id="timer">180</div>
+    <script>
+        const timerElement = document.getElementById("timer");
+        let tempsRestant = 180;
+        function diminuerTemps() {
+            timerElement.innerText = tempsRestant; // affiche le temps dcp
+
+            tempsRestant--;
+            if (tempsRestant <= 0) {
+                timerElement.innerText = "temps écoulé bruh";
+            }
+        }
+        diminuerTemps();
+        const intervalID = setInterval(diminuerTemps, 1000); // ça appelle la fonction tt les 1 secondes
+    </script>
     </main>
 {% endblock %}
