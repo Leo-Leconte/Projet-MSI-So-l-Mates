@@ -4,11 +4,6 @@
 
 {% block content %}
     <main>
-        <nav>
-            <a href="{{ url_for('form') }}" class="button">Nouvelle Partie</a> |
-            <a href="{{ url_for('afficher_scores') }}" class="button">Voir les Scores</a>
-        </nav>
-
         {% if message %}
             <div class="message {% if 'Gagné' in message %}success{% elif 'Oui' in message %}info{% else %}error{% endif %}">
                 <p>{{ message | safe }}</p>
@@ -30,8 +25,6 @@
         {% else %}
             <section class="game-info">
                 <p>Tentatives : <span class="attempt-count">{{ attempts }}</span></p>
-                <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
-
                 <h2>Ingrédients Découverts ({{ found_ingredients|length }} / {{ total_ingredients }}) :</h2>
 
                 <ul class="ingredient-list found">
@@ -53,6 +46,7 @@
                     </div>
 
                     <button type="submit" class="button secondary">Vérifier / Deviner</button>
+                    <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
                 </form>
             </section>
         {% endif %}
