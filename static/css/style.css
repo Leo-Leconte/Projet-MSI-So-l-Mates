@@ -43,11 +43,11 @@ a:hover {
 
 /* --- Navbar et footer --- */
 .navbar, .footer {
-    background-color: #0f1012 !important;
+    background-color: #0f1012;
 }
 
 .navbar-item.has-text-white:hover {
-    color: var(--accent-hover) !important;
+    color: var(--accent-hover);
 }
 
 /* --- Footer collé en bas --- */
@@ -63,13 +63,13 @@ a:hover {
 /* --- Box principale --- */
 .custom-box {
     border-radius: 18px;
-    background-color: var(--bg-box) !important;
+    background-color: var(--bg-box);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
 }
 
 /* --- Titre --- */
 .title {
-    color: var(--accent-hover) !important;
+    color: var(--accent-hover);
     text-shadow: 0 0 8px rgba(203, 163, 92, 0.25);
 }
 
@@ -100,9 +100,9 @@ a:hover {
 
 .custom-table td,
 .custom-table th {
-    text-align: center  !important;
-    vertical-align: middle !important;
-    border: none !important;
+    text-align: center ;
+    vertical-align: middle;
+    border: none;
     padding: 0.8rem 1rem;
 }
 
@@ -153,12 +153,12 @@ a:hover {
 
 .dark-mode .navbar,
 .dark-mode .footer {
-  background-color: #0f1012 !important;
+  background-color: #0f1012;
   color: #e0e0e0;
 }
 
 .dark-mode .custom-box {
-  background-color: #1c1e22 !important;
+  background-color: #1c1e22;
 }
 
 .dark-mode .custom-table {
