@@ -62,7 +62,6 @@ if __name__ == '__main__':
 @app.route('/cocktails')
 # Ma méthode permet d'afficher le nom d'un cocktail random !
 def cocktails():
-    session.clear()
     url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
     r = requests.get(url)
     print(r.text)
@@ -95,12 +94,16 @@ def form():
         url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
         cocktail_data = requests.get(url).json().get('drinks', [None])[0]
 
-        while not cocktail_data:  # Sécurité en cas de réponse vide
+        while not cocktail_data:
             cocktail_data = requests.get(url).json().get('drinks', [None])[0]
 
         all_ingredients_set = extract_ingredients(cocktail_data)
 
+        # Correction : Stocker le nom complet pour l'affichage final
         session['cocktail_name'] = cocktail_data['strDrink'].strip().lower()
+        session['cocktail_full_name'] = cocktail_data['strDrink'].strip()
+        session['cocktail_image_url'] = cocktail_data.get('strDrinkThumb') or None
+
         session['all_ingredients'] = list(all_ingredients_set)
         session['found_ingredients'] = []
         session['missed_guesses'] = []
@@ -112,31 +115,46 @@ def form():
     missed_guesses = session['missed_guesses']
     attempts = session['attempts']
 
+    # Récupération des noms complets pour l'affichage (important pour game_over)
+    cocktail_full_name = session.get('cocktail_full_name')
+    cocktail_image_url = session.get('cocktail_image_url')
+
     if form.validate_on_submit():
         user_input = form.guess.data.strip().lower()
         session['attempts'] += 1
 
-        if user_input == cocktail_name:
-            message = f"🎉 **Gagné en {attempts + 1} essais !** C'était bien le {cocktail_name.title()} !"
+        # --- CAS A : DEVINER LE COCKTAIL (VICTOIRE) ---
+        if len(found_ingredients) == len(all_ingredients):
+            message = f"🎉 Gagné en {attempts + 1} essais !"
 
             final_ingredients = all_ingredients
             session.clear()
 
             return render_template('form.html', form=form, message=message, game_over=True,
-                                   final_ingredients=final_ingredients)
+                                   final_ingredients=final_ingredients,
+                                   cocktail_full_name=cocktail_full_name,
+                                   cocktail_image_url=cocktail_image_url)
 
-        elif user_input in all_ingredients:
-            ingredient_formatted = user_input.title()
+        matched_ingredient = None
+        for ingredient_recipe in all_ingredients:
+            if user_input in ingredient_recipe:
+                matched_ingredient = ingredient_recipe
+                break
+
+        if matched_ingredient:
+
+            ingredient_formatted = matched_ingredient.title()
 
             if ingredient_formatted not in found_ingredients:
                 found_ingredients.append(ingredient_formatted)
                 session['found_ingredients'] = found_ingredients
-                message = f"✅ **Oui !** Le cocktail contient du **{ingredient_formatted}**."
+
+                message = f"✅ **Oui !** Le cocktail contient du {ingredient_formatted} (vous avez trouvé '{user_input}' qui est dans la recette)."
             else:
-                message = f"🤔 Vous avez déjà trouvé le **{ingredient_formatted}**."
+                message = f"🤔 Vous avez déjà trouvé le {ingredient_formatted}."
 
         else:
-            message = f"❌ **Non !** Ni le cocktail, ni un ingrédient de la recette."
+            message = f"❌ Ce n'est pas un ingrédient de la recette."
             if user_input not in missed_guesses:
                 missed_guesses.append(user_input)
                 session['missed_guesses'] = missed_guesses
@@ -146,7 +164,9 @@ def form():
     return render_template('form.html', form=form, message=message,
                            found_ingredients=found_ingredients,
                            total_ingredients=len(all_ingredients),
-                           attempts=attempts)
+                           attempts=attempts,
+                           cocktail_full_name=cocktail_full_name,
+                           cocktail_image_url=cocktail_image_url)
 
 @app.route('/abandon')
 def abandon_game():

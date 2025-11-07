@@ -10,9 +10,20 @@
             </div>
         {% endif %}
 
+        <section class="cocktail-visual">
+            {% if cocktail_image_url %}
+                <h2 style="text-align: center;">
+                    {% if game_over %} Cocktail Gagné ! {% else %} {{ cocktail_full_name }} {% endif %}
+                </h2>
+                <img src="{{ cocktail_image_url }}"
+                     alt="Image du cocktail"
+                     style="max-width: 200px; height: auto; border-radius: 8px; margin: 0 auto 20px; display: block;">
+            {% endif %}
+        </section>
+
         {% if game_over %}
             <section class="game-over-summary">
-                <h2>C'était le **{{ final_ingredients|first|length and cocktail_name.title() or "???" }}** !</h2>
+
                 <h3>Recette complète :</h3>
                 <ul class="ingredient-list">
                     {% for ingredient in final_ingredients %}
@@ -25,6 +36,7 @@
         {% else %}
             <section class="game-info">
                 <p>Tentatives : <span class="attempt-count">{{ attempts }}</span></p>
+                <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
                 <h2>Ingrédients Découverts ({{ found_ingredients|length }} / {{ total_ingredients }}) :</h2>
 
                 <ul class="ingredient-list found">
@@ -46,7 +58,6 @@
                     </div>
 
                     <button type="submit" class="button secondary">Vérifier / Deviner</button>
-                    <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
                 </form>
             </section>
         {% endif %}
