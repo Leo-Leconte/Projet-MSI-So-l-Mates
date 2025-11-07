@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Jeu du cocktail - Soûl-Mates {% endblock %}
+
+{% block content %}
+    <main>
+        <nav>
+            <a href="{{ url_for('form') }}" class="button">Nouvelle Partie</a> |
+            <a href="{{ url_for('afficher_scores') }}" class="button">Voir les Scores</a>
+        </nav>
+
+        {% if message %}
+            <div class="message {% if 'Gagné' in message %}success{% elif 'Oui' in message %}info{% else %}error{% endif %}">
+                <p>{{ message | safe }}</p>
+            </div>
+        {% endif %}
+
+        {% if game_over %}
+            <section class="game-over-summary">
+                <h2>C'était le **{{ final_ingredients|first|length and cocktail_name.title() or "???" }}** !</h2>
+                <h3>Recette complète :</h3>
+                <ul class="ingredient-list">
+                    {% for ingredient in final_ingredients %}
+                        <li>{{ ingredient.title() }}</li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('form') }}" class="button primary">Rejouer !</a>
+            </section>
+
+        {% else %}
+            <section class="game-info">
+                <p>Tentatives : <span class="attempt-count">{{ attempts }}</span></p>
+                <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
+
+                <h2>Ingrédients Découverts ({{ found_ingredients|length }} / {{ total_ingredients }}) :</h2>
+
+                <ul class="ingredient-list found">
+                    {% for ingredient in found_ingredients %}
+                        <li class="ingredient-item">{{ ingredient }}</li>
+                    {% else %}
+                        <li class="no-ingredients">Lancez-vous en proposant un ingrédient !</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="guess-form-section">
+                <form method="POST" class="guess-form">
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-group">
+                        {{ form.guess.label(class="form-label") }}
+                        {{ form.guess(class="form-input", placeholder="Ex: Gin ou Nom du Cocktail", size=50) }}
+                    </div>
+
+                    <button type="submit" class="button secondary">Vérifier / Deviner</button>
+                </form>
+            </section>
+        {% endif %}
+    </main>
+{% endblock %}
