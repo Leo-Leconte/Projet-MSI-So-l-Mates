@@ -2,6 +2,9 @@ import requests
 from flask import Flask, request, render_template, redirect, url_for
 import sqlite3
 import os
+import threading
+import time
+
 
 app = Flask(__name__)
 
@@ -62,3 +65,13 @@ def cocktails():
     r = requests.get(url)
     print(r.text)
     return r.json()['drinks'][0]['strDrink']
+
+# J'essaie de cook un timer qui se lance automatiquement
+def timer():
+    print("Le timer va se lancer dans 5 secondes si tu restes sur cette page, j'espère que t'es chaud pour perdre .\r\n")
+    time.sleep(5)
+    print("Le timer est maintenant lancé")
+    return render_template('cocktails.html')
+
+
+
