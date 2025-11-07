@@ -129,6 +129,7 @@ a:hover {
 }
 
 .custom-button:hover {
+    color: #111;
     background-color: var(--accent-hover);
     transform: translateY(-2px);
 }
