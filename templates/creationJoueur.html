@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Scores des Joueurs</title>
+</head>
+<body>
+    <h1>Classement</h1>
+    <table border="1">
+        <tr>
+            <th>Nom</th>
+            <th>Score</th>
+            <th>Essais</th>
+        </tr>
+        {% if joueurs %}
+            {% for joueur in joueurs %}
+            <tr>
+                <td>{{ joueur[0] }}</td>
+                <td>{{ joueur[1] }}</td>
+                <td>{{ joueur[2] }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="3">Aucun joueur enregistré</td></tr>
+        {% endif %}
+    </table>
+
+    <h2>Ajouter un joueur</h2>
+    <form method="post" action="{{ url_for('ajouter_joueur') }}">
+        <input type="text" name="nom" placeholder="Nom" required>
+        <button type="submit">Ajouter</button>
+    </form>
+</body>
+</html>
