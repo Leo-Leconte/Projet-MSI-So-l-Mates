@@ -5,7 +5,10 @@
     --accent-hover: #d8b46e;
     --bg-dark: #141619;
     --bg-box: #1c1e22;
-    --text-light: #e8e8e8;
+    --text-light: #aaa8a8;
+    --bg-light: #eae9e9;
+    --bg-box-light: #ffffff;
+    --text-dark: #222;
 }
 
 /* --- Layout global --- */
@@ -19,8 +22,8 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: var(--bg-dark);
-    color: var(--text-light);
+    background-color: var(--bg-light);
+    color: var(--text-dark);
     font-family: "Poppins", sans-serif;
 }
 
@@ -28,6 +31,12 @@ body {
 main {
     flex: 1;
 }
+
+#toggle-theme {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
 
 /* --- Liens --- */
 a {
@@ -39,13 +48,15 @@ a:hover {
 }
 
 /* --- Navbar et footer --- */
-.navbar, .footer {
-    background-color: #0f1012 !important;
-}
 
 .navbar-item.has-text-white:hover {
     color: var(--accent-hover) !important;
 }
+
+.navbar {
+  border-bottom: 2px solid var(--accent); /* cuivré en mode nuit */
+}
+
 
 /* --- Footer collé en bas --- */
 .footer {
@@ -53,15 +64,12 @@ a:hover {
     padding: 1.5rem 1rem;
     text-align: center;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    color: var(--text-light);
-    background-color: #0f1012;
 }
 
 /* --- Box principale --- */
 .custom-box {
     border-radius: 18px;
-    background-color: var(--bg-box) !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 10px 10px rgba(62, 62, 62, 0.4);
 }
 
 /* --- Titre --- */
@@ -138,3 +146,45 @@ a:hover {
     margin: 0 auto;
 }
 
+.dark-mode .footer {
+  background-color: #070707 !important;
+  color: #e0e0e0;
+}
+
+.box.dark-mode  {
+  background-color: #1d243e;
+}
+
+.dark-mode .box {
+    background-color: var(--bg-box);
+}
+
+.content-wrapper.dark-mode {
+    background-color: var(--bg-dark);
+}
+
+.dark-mode .content-wrapper {
+    background-color: var(--bg-light);
+}
+
+.dark-mode .custom-table {
+  color: #e0e0e0;
+}
+
+.dark-mode .subtitle {
+    color: var(--text-light);
+}
+
+.dark-mode input,
+.dark-mode button {
+  background-color: #2c2c2c;
+  color: #e0e0e0;
+  border-color: #444;
+}
+
+#toggle-theme {
+   position: fixed;
+   top: 0.6rem;
+   right: 1rem;
+   z-index: 1000;
+}
