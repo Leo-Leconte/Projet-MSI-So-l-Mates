@@ -3,65 +3,78 @@
 {% block title %}Jeu du cocktail - Soûl-Mates {% endblock %}
 
 {% block content %}
-    <main>
-        {% if message %}
-            <div class="message {% if 'Gagné' in message %}success{% elif 'Oui' in message %}info{% else %}error{% endif %}">
-                <p>{{ message | safe }}</p>
-            </div>
-        {% endif %}
+<main>
+    {% if message %}
+        <div class="message {% if 'Gagné' in message %}success{% elif 'Oui' in message %}info{% else %}error{% endif %}">
+            <p>{{ message | safe }}</p>
+        </div>
+    {% endif %}
 
-        <section class="cocktail-visual">
-            {% if cocktail_image_url %}
-                <h2 style="text-align: center;">
-                    {% if game_over %} Cocktail Gagné ! {% else %} {{ cocktail_full_name }} {% endif %}
-                </h2>
-                <img src="{{ cocktail_image_url }}"
-                     alt="Image du cocktail"
-                     style="max-width: 200px; height: auto; border-radius: 8px; margin: 0 auto 20px; display: block;">
-            {% endif %}
+    <section class="cocktail-visual">
+        {% if cocktail_image_url %}
+            <h2 style="text-align: center;">
+                {% if game_over %} Cocktail Gagné ! {% else %} {{ cocktail_full_name }} {% endif %}
+            </h2>
+            <img src="{{ cocktail_image_url }}"
+                 alt="Image du cocktail"
+                 style="max-width: 200px; height: auto; border-radius: 8px; margin: 0 auto 20px; display: block;">
+        {% endif %}
+    </section>
+
+    {% if game_over %}
+        <section class="game-over-summary">
+            <h3>Recette complète :</h3>
+            <ul class="ingredient-list">
+                {% for ingredient in final_ingredients %}
+                    <li>{{ ingredient.title() }}</li>
+                {% endfor %}
+            </ul>
+
+            <p>Essais : {{ attempts }}</p>
+            <p>Score : {{ score }}</p>
+
+            <!-- Formulaire pour saisir le nom du joueur -->
+            <form method="POST" action="{{ url_for('fin') }}">
+                {{ name_form.hidden_tag() }}
+                <div class="field">
+                    {{ name_form.nom.label }}
+                    {{ name_form.nom(class="input", placeholder="Entrez votre nom") }}
+                </div>
+                <button type="submit" class="button primary">Enregistrer</button>
+            </form>
+
+            <a href="{{ url_for('form') }}" class="button secondary" style="margin-top: 15px;">Rejouer !</a>
         </section>
 
-        {% if game_over %}
-            <section class="game-over-summary">
+    {% else %}
+        <section class="game-info">
+            <p>Tentatives : <span class="attempt-count">{{ attempts }}</span></p>
+            <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
+            <h2>Ingrédients Découverts ({{ found_ingredients|length }} / {{ total_ingredients }}) :</h2>
 
-                <h3>Recette complète :</h3>
-                <ul class="ingredient-list">
-                    {% for ingredient in final_ingredients %}
-                        <li>{{ ingredient.title() }}</li>
-                    {% endfor %}
-                </ul>
-                <a href="{{ url_for('form') }}" class="button primary">Rejouer !</a>
-            </section>
+            <ul class="ingredient-list found">
+                {% for ingredient in found_ingredients %}
+                    <li class="ingredient-item">{{ ingredient }}</li>
+                {% else %}
+                    <li class="no-ingredients">Lancez-vous en proposant un ingrédient !</li>
+                {% endfor %}
+            </ul>
+        </section>
 
-        {% else %}
-            <section class="game-info">
-                <p>Tentatives : <span class="attempt-count">{{ attempts }}</span></p>
-                <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
-                <h2>Ingrédients Découverts ({{ found_ingredients|length }} / {{ total_ingredients }}) :</h2>
+        <section class="guess-form-section">
+            <form method="POST" class="guess-form">
+                {{ guess_form.hidden_tag() }}
 
-                <ul class="ingredient-list found">
-                    {% for ingredient in found_ingredients %}
-                        <li class="ingredient-item">{{ ingredient }}</li>
-                    {% else %}
-                        <li class="no-ingredients">Lancez-vous en proposant un ingrédient !</li>
-                    {% endfor %}
-                </ul>
-            </section>
+                <div class="form-group">
+                    {{ guess_form.guess.label(class="form-label") }}
+                    {{ guess_form.guess(class="form-input", placeholder="Ex: Gin ou Nom du Cocktail", size=50) }}
+                </div>
 
-            <section class="guess-form-section">
-                <form method="POST" class="guess-form">
-                    {{ form.hidden_tag() }}
+                <button type="submit" class="button secondary">Vérifier / Deviner</button>
+            </form>
+        </section>
+    {% endif %}
 
-                    <div class="form-group">
-                        {{ form.guess.label(class="form-label") }}
-                        {{ form.guess(class="form-input", placeholder="Ex: Gin ou Nom du Cocktail", size=50) }}
-                    </div>
-
-                    <button type="submit" class="button secondary">Vérifier / Deviner</button>
-                </form>
-            </section>
-        {% endif %}
-    <!--Faudra suppr le br lol -->
     <br>
     <!--Tableau pour faire beau-->
    <table>
@@ -92,29 +105,20 @@
   </tr>
 </table>
 
-    <div id="timer">180</div>
-        <script>
+    <div id="timer">{{ 180 - elapsed_time }}</div>
+    <script>
         const timerElement = document.getElementById("timer");
-        // Récupérer le temps   écoulé depuis Flaskconst
-        const initialElapsedTime = {{ elapsed_time }};
-        const time_limit = 180; // Cette ligne définit la limite
-        let tempsRestant = time_limit - initialElapsedTime; // <-- Utiliser 'time_limit' au lieu de 'TIME_LIMIT'
-        if (tempsRestant < 0) {
-            tempsRestant = 0;
-        }
+        let tempsRestant = {{ 180 - elapsed_time }};
         function diminuerTemps() {
-            timerElement.innerText = tempsRestant; // affiche le temps dcp
+            timerElement.innerText = tempsRestant;
 
+            tempsRestant--;
             if (tempsRestant <= 0) {
                 timerElement.innerText = "temps écoulé bruh";
-                clearInterval(intervalID);// ça stop le timer
-            }
-            else{
-                tempsRestant--;
             }
         }
         diminuerTemps();
-        const intervalID = setInterval(diminuerTemps, 1000); // ça appelle la fonction tt les 1 secondes
+        const intervalID = setInterval(diminuerTemps, 1000);
     </script>
     </main>
 {% endblock %}
