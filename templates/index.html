@@ -35,6 +35,47 @@
     </div>
 </section>
 
+        {# BARÈME DES POINTS #}
+        <h3 class="title is-5 has-text-centered">Barème des Points</h3>
+        <table class="table is-bordered is-hoverable is-striped is-fullwidth has-text-centered">
+    <thead>
+        {# En-tête : Fond sombre pour le contraste, texte blanc #}
+        <tr class="has-background-grey-darker has-text-white">
+            <th class="has-text-white is-narrow">⌚ Temps</th>
+            <th class="has-text-white">💬 Niveau de performance</th>
+            <th class="has-text-white">⭐ Récompense</th>
+        </tr>
+    </thead>
+    <tbody>
+        {# Niveau 3 POINTS : EXCELLENCE - Texte accentué #}
+        <tr>
+            <td class="has-text-weight-bold has-text-primary">Moins de 30s</td>
+            <td class="has-text-weight-semibold has-text-success">T'es trop chaud, ggz</td>
+            <td class="has-text-weight-semibold has-text-success">3 points</td>
+        </tr>
+
+        {# Niveau 2 POINTS : BON #}
+        <tr>
+            <td class="has-text-weight-bold has-text-info">Entre 30s et 1:30 (90s)</td>
+            <td class="has-text-weight-semibold has-text-info">Bien joué, gg</td>
+            <td class="has-text-weight-semibold has-text-info">2 points</td>
+        </tr>
+
+        {# Niveau 1 POINT : PASSABLE #}
+        <tr>
+            <td class="has-text-weight-bold has-text-warning">Entre 1:30 et 3:00 (180s)</td>
+            <td class="has-text-weight-semibold has-text-warning">Essaye encore t'es trop nul (baise ta mère)</td>
+            <td class="has-text-weight-semibold has-text-warning">1 point</td>
+        </tr>
+
+        {# Niveau 0 POINTS : ÉCHEC / FIN DU TEMPS #}
+        <tr>
+            <td class="has-text-weight-bold has-text-danger">Plus de 3:00 (180s)</td>
+            <td class="has-text-weight-semibold has-text-danger">Tu ne fais aucun effort, va réviser loser!</td>
+            <td class="has-text-weight-semibold has-text-danger"> 0 points</td>
+        </tr>
+    </tbody>
+</table>
 <section class="section">
     <div class="container has-text-centered">
         <div class="box custom-box">
