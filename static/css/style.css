@@ -27,9 +27,21 @@ body {
     font-family: "Poppins", sans-serif;
 }
 
+.dark-mode html {
+    background-color: var(--bg-dark);
+}
+
 /* Le contenu principal prend toute la hauteur restante */
 main {
     flex: 1;
+}
+
+.content-wrapper.dark-mode {
+    background-color: var(--bg-dark);
+}
+
+.content-wrapper {
+    background-color: var(--bg-light);
 }
 
 /* --- Liens --- */
@@ -42,9 +54,6 @@ a:hover {
 }
 
 /* --- Navbar et footer --- */
-.navbar, .footer {
-    background-color: #aeaeae;
-}
 
 .navbar-item.has-text-white:hover {
     color: var(--accent-hover) !important;
@@ -56,7 +65,6 @@ a:hover {
     padding: 1.5rem 1rem;
     text-align: center;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background-color: #0f1012;
 }
 
 /* --- Box principale --- */
@@ -148,12 +156,16 @@ a:hover {
 
 .dark-mode .navbar,
 .dark-mode .footer {
-  background-color: #0f1012 !important;
+  background-color: #070707 !important;
   color: #e0e0e0;
 }
 
 .dark-mode .custom-box {
   background-color: #1c1e22 !important;
+}
+
+.dark-mode .content-wrapper {
+    background-color: var(--bg-light);
 }
 
 .dark-mode .custom-table {
