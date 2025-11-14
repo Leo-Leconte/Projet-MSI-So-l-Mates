@@ -5,9 +5,13 @@ from wtforms.validators import DataRequired
 from flask import Flask, request, render_template, redirect, url_for, session
 import sqlite3
 import os
+import deepl
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '1234567890'
+
+DEEPL_API_KEY = "29140f9a-c15f-4f73-8fb8-269947f07028:fx"
+translator = deepl.Translator(DEEPL_API_KEY)
 
 @app.route('/')
 def index():  # put application's code here
@@ -28,7 +32,8 @@ def create_table():
                       id INTEGER PRIMARY KEY AUTOINCREMENT,
                       Nom TEXT NOT NULL,
                       Score INT NOT NULL DEFAULT 0,
-                      Essais INT NOT NULL DEFAULT 0
+                      Essais INT NOT NULL DEFAULT 0,
+                      Cocktail TEXT NOT NULL
                    )''')
     con.commit()
     con.close()
@@ -49,26 +54,28 @@ def ajouter_joueur():
 def afficher_scores():
     con = get_db_connection()
     cur = con.cursor()
-    cur.execute('SELECT Nom, Score, Essais FROM Joueur ORDER BY Score DESC')
+    cur.execute('SELECT Nom, Score, Essais, Cocktail FROM Joueur ORDER BY Score DESC')
     joueurs = cur.fetchall()
     con.close()
     return render_template('creationJoueur.html', joueurs=joueurs)
 
-
 # code de Léo
 @app.route('/cocktails')
-# Ma méthode permet d'afficher le nom d'un cocktail random !
 def cocktails():
     url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
     r = requests.get(url)
-    print(r.text)
     return r.json()['drinks'][0]['strDrink']
+
+#nahel , formulaire pour le nom a la fin d'une partie
+class NameForm(FlaskForm):
+    nom = StringField('Votre nom', validators=[DataRequired()])
 
 #code de Max
 class GuessForm(FlaskForm):
     guess = StringField('Entrez un ingrédient ou devinez le Cocktail', validators=[DataRequired()])
 
-#Fontion qui sert à extraire les ingrédients du cocktail
+
+# Fontion qui sert à extraire les ingrédients du cocktail
 def extract_ingredients(cocktail_data):
     if not isinstance(cocktail_data, dict):
         return set()
@@ -77,100 +84,177 @@ def extract_ingredients(cocktail_data):
     for i in range(1, 16):
         ingredient = cocktail_data.get(f'strIngredient{i}')
         if ingredient:
-            # Retourne en minuscules pour faciliter la comparaison dans le jeu
             ingredients_set.add(ingredient.strip().lower())
     return ingredients_set
+
+# Assurez-vous d'avoir bien importé deepl et défini DEEPL_API_KEY et translator
+# DEEPL_API_KEY = "..."
+# translator = deepl.Translator(DEEPL_API_KEY)
+def translate_text_safe(text: str, source_lang: str, target_lang: str) -> str:
+    """
+    Tente de traduire un texte en utilisant DeepL.
+    Retourne le texte original en cas d'échec ou de quota dépassé.
+    """
+    if not text:
+        return ""
+
+    # Normalise la langue source pour DeepL si c'est EN
+    if source_lang.upper().startswith('EN'):
+        source_lang = 'EN'
+
+    try:
+        result = translator.translate_text(
+            text,
+            source_lang=source_lang,
+            target_lang=target_lang
+        )
+        return result.text.strip()
+    except Exception as e:
+        # Affichage de l'erreur seulement si le mode debug est activé
+        if app.debug:
+            print(f"Erreur de traduction ({source_lang}->{target_lang}): {e}. Fallback utilisé.")
+        return text  # Utilise le texte original en cas d'échec
+
+def initialize_game_session():
+    """Récupère un cocktail aléatoire, l'initialise et le stocke en session."""
+    url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
+    cocktail_data = None
+
+    # Boucle pour s'assurer qu'on reçoit des données valides
+    while not cocktail_data:
+        cocktail_data = requests.get(url).json().get('drinks', [None])[0]
+
+    all_ingredients_set = extract_ingredients(cocktail_data)
+    cocktail_name_en = cocktail_data['strDrink'].strip()
+
+
+    session['cocktail_name'] = cocktail_name_en.lower()
+    session['cocktail_full_name'] = cocktail_name_en
+    session['cocktail_image_url'] = cocktail_data.get('strDrinkThumb') or None
+
+    session['all_ingredients'] = list(all_ingredients_set)
+    session['found_ingredients'] = []
+    session['missed_guesses'] = []
+    session['attempts'] = 0
 
 #Le but de cette fonction est de gérer l'ajout d'un form pour gérer le jeu
 @app.route('/form', methods=['GET', 'POST'])
 def form():
-    form = GuessForm()
+    guess_form = GuessForm()
+    name_form = NameForm()
     message = None
 
+    # Initialisation du jeu si pas encore en session
     if 'cocktail_name' not in session:
-        url = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
-        cocktail_data = requests.get(url).json().get('drinks', [None])[0]
+        initialize_game_session()
 
-        while not cocktail_data:
-            cocktail_data = requests.get(url).json().get('drinks', [None])[0]
-
-        all_ingredients_set = extract_ingredients(cocktail_data)
-
-        # Correction : Stocker le nom complet pour l'affichage final
-        session['cocktail_name'] = cocktail_data['strDrink'].strip().lower()
-        session['cocktail_full_name'] = cocktail_data['strDrink'].strip()
-        session['cocktail_image_url'] = cocktail_data.get('strDrinkThumb') or None
-
-        session['all_ingredients'] = list(all_ingredients_set)
-        session['found_ingredients'] = []
-        session['missed_guesses'] = []
-        session['attempts'] = 0
-
-    cocktail_name = session['cocktail_name']
-    all_ingredients = session['all_ingredients']
+    all_ingredients = session['all_ingredients']  # liste en anglais
     found_ingredients = session['found_ingredients']
     missed_guesses = session['missed_guesses']
     attempts = session['attempts']
-
-    # Récupération des noms complets pour l'affichage (important pour game_over)
     cocktail_full_name = session.get('cocktail_full_name')
     cocktail_image_url = session.get('cocktail_image_url')
 
-    if form.validate_on_submit():
-        user_input = form.guess.data.strip().lower()
+    if guess_form.validate_on_submit():
+        user_input = guess_form.guess.data.strip()
         session['attempts'] += 1
+        attempts = session['attempts']
 
-        # --- CAS A : DEVINER LE COCKTAIL (VICTOIRE) ---
-        if len(found_ingredients) == len(all_ingredients):
-            message = f"🎉 Gagné en {attempts + 1} essais !"
+        # Traduction FR -> EN pour matcher l'API et mise en minuscule
+        try:
+            user_input_en = translator.translate_text(
+                user_input, source_lang='FR', target_lang='EN-GB'
+            ).text.lower()
+        except Exception:
+            user_input_en = user_input.lower()
 
-            final_ingredients = all_ingredients
-            session.clear()
-
-            return render_template('form.html', form=form, message=message, game_over=True,
-                                   final_ingredients=final_ingredients,
-                                   cocktail_full_name=cocktail_full_name,
-                                   cocktail_image_url=cocktail_image_url)
-
+        # Match partiel et insensible à la casse
         matched_ingredient = None
-        for ingredient_recipe in all_ingredients:
-            if user_input in ingredient_recipe:
-                matched_ingredient = ingredient_recipe
+        for ingredient_en in all_ingredients:
+            if user_input_en in ingredient_en.lower() or ingredient_en.lower() in user_input_en:
+                matched_ingredient = ingredient_en
                 break
 
         if matched_ingredient:
+            # Traduction de l'ingrédient trouvé pour affichage FR
+            try:
+                ingredient_display_fr = translator.translate_text(
+                    matched_ingredient, source_lang='EN-GB', target_lang='FR'
+                ).text
+            except Exception:
+                ingredient_display_fr = matched_ingredient
 
-            ingredient_formatted = matched_ingredient.title()
-
-            if ingredient_formatted not in found_ingredients:
-                found_ingredients.append(ingredient_formatted)
+            if ingredient_display_fr.lower() not in [ing.lower() for ing in found_ingredients]:
+                found_ingredients.append(ingredient_display_fr)
                 session['found_ingredients'] = found_ingredients
-
-                message = f"✅ **Oui !** Le cocktail contient du {ingredient_formatted} (vous avez trouvé '{user_input}' qui est dans la recette)."
+                message = f"✅ Oui ! Le cocktail contient {ingredient_display_fr}."
             else:
-                message = f"🤔 Vous avez déjà trouvé le {ingredient_formatted}."
-
+                message = f"🤔 Vous avez déjà trouvé {ingredient_display_fr}."
         else:
             message = f"❌ Ce n'est pas un ingrédient de la recette."
-            if user_input not in missed_guesses:
+            # Ajout dans les erreurs si pas encore présent
+            if user_input.lower() not in [mg.lower() for mg in missed_guesses]:
                 missed_guesses.append(user_input)
                 session['missed_guesses'] = missed_guesses
 
-        form.guess.data = ''
+        # Vérification de victoire
+        if len(found_ingredients) == len(all_ingredients):
+            session['score'] = len(found_ingredients)
+            session['final_ingredients'] = found_ingredients
+            session['game_over'] = True
+            message = f"🎉 Gagné ! Vous avez trouvé tous les ingrédients en {attempts} essais ! Entrez votre nom pour enregistrer votre score."
 
-    return render_template('form.html', form=form, message=message,
-                           found_ingredients=found_ingredients,
-                           total_ingredients=len(all_ingredients),
-                           attempts=attempts,
-                           cocktail_full_name=cocktail_full_name,
-                           cocktail_image_url=cocktail_image_url)
+        # Reset du champ
+        guess_form.guess.data = ''
 
+    return render_template(
+        'form.html',
+        guess_form=guess_form,
+        name_form=name_form,
+        message=message,
+        found_ingredients=found_ingredients,
+        total_ingredients=len(all_ingredients),
+        attempts=attempts,
+        cocktail_full_name=cocktail_full_name,
+        cocktail_image_url=cocktail_image_url,
+        game_over=session.get('game_over', False),
+        score=session.get('score', 0),
+        final_ingredients=session.get('final_ingredients', [])
+    )
+
+
+@app.route('/fin', methods=['GET', 'POST'])
+def fin():
+    form = NameForm()
+
+    if 'cocktail_full_name' not in session:
+        return redirect(url_for('form'))
+
+    if form.validate_on_submit():
+        nom = form.nom.data
+        score = session.get('score', 0)
+        essais = session.get('attempts', 0)
+        cocktail = session.get('cocktail_full_name', "Inconnu")
+
+
+        con = get_db_connection()
+        cur = con.cursor()
+        cur.execute(
+            "INSERT INTO Joueur (Nom, Score, Essais, Cocktail) VALUES (?, ?, ?, ?)",
+            (nom, score, essais, cocktail)
+        )
+        con.commit()
+        con.close()
+
+        session.clear()
+        return redirect(url_for('afficher_scores'))  # page de résultats
+
+    return render_template('fin.html', form=form)
 @app.route('/abandon')
 def abandon_game():
-    # Vide la session pour réinitialiser la partie
     session.clear()
-    # Redirige vers la route du formulaire qui initialisera une nouvelle partie
     return redirect(url_for('form'))
+
 
 if __name__ == '__main__':
     app.run()
