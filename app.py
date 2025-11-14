@@ -1,3 +1,5 @@
+import time
+
 import requests
 from flask_wtf import FlaskForm
 from wtforms import StringField
@@ -108,13 +110,15 @@ def form():
         session['found_ingredients'] = []
         session['missed_guesses'] = []
         session['attempts'] = 0
+        session['start_time'] = time.time()
 
     cocktail_name = session['cocktail_name']
     all_ingredients = session['all_ingredients']
     found_ingredients = session['found_ingredients']
     missed_guesses = session['missed_guesses']
     attempts = session['attempts']
-
+    start_time = session.get('start_time', time.time())
+    elapsed_time = int(time.time() - start_time)
     # Récupération des noms complets pour l'affichage (important pour game_over)
     cocktail_full_name = session.get('cocktail_full_name')
     cocktail_image_url = session.get('cocktail_image_url')
@@ -133,7 +137,8 @@ def form():
             return render_template('form.html', form=form, message=message, game_over=True,
                                    final_ingredients=final_ingredients,
                                    cocktail_full_name=cocktail_full_name,
-                                   cocktail_image_url=cocktail_image_url)
+                                   cocktail_image_url=cocktail_image_url,
+                                   elapsed_time=elapsed_time)
 
         matched_ingredient = None
         for ingredient_recipe in all_ingredients:
@@ -166,7 +171,8 @@ def form():
                            total_ingredients=len(all_ingredients),
                            attempts=attempts,
                            cocktail_full_name=cocktail_full_name,
-                           cocktail_image_url=cocktail_image_url)
+                           cocktail_image_url=cocktail_image_url,
+                           elapsed_time=elapsed_time)
 
 @app.route('/abandon')
 def abandon_game():

@@ -93,15 +93,24 @@
 </table>
 
     <div id="timer">180</div>
-    <script>
+        <script>
         const timerElement = document.getElementById("timer");
-        let tempsRestant = 180;
+        // Récupérer le temps   écoulé depuis Flaskconst
+        const initialElapsedTime = {{ elapsed_time }};
+        const time_limit = 180; // Cette ligne définit la limite
+        let tempsRestant = time_limit - initialElapsedTime; // <-- Utiliser 'time_limit' au lieu de 'TIME_LIMIT'
+        if (tempsRestant < 0) {
+            tempsRestant = 0;
+        }
         function diminuerTemps() {
             timerElement.innerText = tempsRestant; // affiche le temps dcp
 
-            tempsRestant--;
             if (tempsRestant <= 0) {
                 timerElement.innerText = "temps écoulé bruh";
+                clearInterval(intervalID);// ça stop le timer
+            }
+            else{
+                tempsRestant--;
             }
         }
         diminuerTemps();
