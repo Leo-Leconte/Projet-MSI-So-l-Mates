@@ -27,14 +27,16 @@ body {
     font-family: "Poppins", sans-serif;
 }
 
-.dark-mode html {
-    background-color: var(--bg-dark);
-}
-
 /* Le contenu principal prend toute la hauteur restante */
 main {
     flex: 1;
 }
+
+#toggle-theme {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
 
 /* --- Liens --- */
 a {
