@@ -166,7 +166,7 @@ def form():
     if len(found_ingredients) == len(all_ingredients) and not session.get('game_over', False):
         # Calculer score si besoin
         time_taken = os.times().elapsed - session.get('start_time', 0)
-        score = calculate_score(attempts, time_taken)
+        score = calculate_score(time_taken)
         session['game_over'] = True
         session['final_score'] = score
         session['final_time'] = round(time_taken, 2)
@@ -210,7 +210,7 @@ def form():
         # Vérification victoire après ce POST
         if len(found_ingredients) == len(all_ingredients):
             time_taken = os.times().elapsed - session.get('start_time', 0)
-            score = calculate_score(attempts, time_taken)
+            score = calculate_score(time_taken)
             session['game_over'] = True
             session['final_score'] = score
             session['final_time'] = round(time_taken, 2)
@@ -240,7 +240,7 @@ def form():
     )
 
 
-def calculate_score(attempts, time_taken):
+def calculate_score(time_taken):
     """
     Calcule le score uniquement selon le temps :
     - <30s : 3 points
