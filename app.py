@@ -155,97 +155,74 @@ def form():
     if 'cocktail_name' not in session:
         initialize_game_session()
 
-    # Variables de session
     all_ingredients = session['all_ingredients']
     found_ingredients = session['found_ingredients']
     missed_guesses = session['missed_guesses']
     attempts = session['attempts']
     cocktail_full_name = session.get('cocktail_full_name')
     cocktail_image_url = session.get('cocktail_image_url')
-    game_over = session.get('game_over', False)
 
-    # Si la partie est terminée et qu'on soumet le nom pour enregistrer le score
-    if game_over and name_form.validate_on_submit():
-        return save_score_and_redirect(name_form)
+    # --- Vérification victoire dès le GET ---
+    if len(found_ingredients) == len(all_ingredients) and not session.get('game_over', False):
+        # Calculer score si besoin
+        time_taken = os.times().elapsed - session.get('start_time', 0)
+        score = calculate_score(time_taken)
+        session['game_over'] = True
+        session['final_score'] = score
+        session['final_time'] = round(time_taken, 2)
+        session['final_ingredients'] = found_ingredients
+        message = f"🎉 Gagné ! Votre score est de {score} points en {session['final_time']} secondes et {attempts} essais. Entrez votre nom pour enregistrer votre performance !"
 
-    # Logique du jeu principal (devinette)
-    if not game_over and guess_form.validate_on_submit():
+    # --- Soumission POST ---
+    if not session.get('game_over', False) and guess_form.validate_on_submit():
         input_text = guess_form.guess.data.strip().lower()
         session['attempts'] += 1
+        attempts = session['attempts']
 
-        # 0. Vérification de la longueur minimale
+        # Vérification longueur minimale
         if len(input_text) < 2:
             message = "❌ Veuillez entrer au moins deux lettres."
             session['attempts'] -= 1
-            guess_form.guess.data = ''
-            return render_template(
-                'form.html', guess_form=guess_form, name_form=name_form, message=message,
-                found_ingredients=found_ingredients, total_ingredients=len(all_ingredients),
-                attempts=session['attempts'], cocktail_full_name=cocktail_full_name,
-                cocktail_image_url=cocktail_image_url
-            )
-
-        # 1. Traduction de l'entrée utilisateur (FR -> EN-US)
-        search_input = translate_text_safe(input_text, source_lang='FR', target_lang='EN-US').lower()
-
-        # 2. Recherche de l'ingrédient
-        matched_ingredient = None
-
-        for ingredient_recipe in all_ingredients:
-            # A. Test de correspondance exacte (meilleure)
-            if search_input == ingredient_recipe:
-                matched_ingredient = ingredient_recipe
-                break
-
-            # B. Test de mot entier
-            if search_input in ingredient_recipe.split():
-                matched_ingredient = ingredient_recipe
-                break
-
-            # C. Fallback sur l'entrée FR
-            if input_text in ingredient_recipe.split():
-                matched_ingredient = ingredient_recipe
-                break
-
-        # 3. Traitement du résultat
-        if matched_ingredient:
-            # CORRECTION : Traduction en FR pour affichage et stockage
-            ingredient_display = matched_ingredient
-
-            if ingredient_display.lower() not in [ing.lower() for ing in found_ingredients]:
-                found_ingredients.append(ingredient_display)  # Stockage FR
-                session['found_ingredients'] = found_ingredients
-
-                # Vérification de la victoire (Ce bloc se déclenche immédiatement si c'est le dernier ingrédient)
-                if len(found_ingredients) == len(all_ingredients):
-
-                    # CALCUL DU SCORE
-                    time_taken = os.times().elapsed - session['start_time']
-                    score = calculate_score(attempts, time_taken)
-
-                    session['game_over'] = True
-                    session['final_score'] = score
-                    session['final_time'] = round(time_taken, 2)
-
-                    # Les final_ingredients sont déjà en FR dans found_ingredients
-                    session['final_ingredients'] = found_ingredients
-
-                    # Le message de victoire sera affiché dans le render_template juste après
-                    message = f"🎉 Gagné ! Votre score est de **{score} points** en {session['final_time']} secondes et {attempts} essais. Entrez votre nom pour enregistrer votre performance !"
-                else:
-                    message = f"✅ Oui ! Le cocktail contient du **{ingredient_display}**."  # Affichage FR
-            else:
-                message = f"🤔 Vous avez déjà trouvé **{ingredient_display}**."  # Affichage FR
         else:
-            message = f"❌ Ce n'est pas un ingrédient de la recette."
-            if input_text not in [mg.lower() for mg in missed_guesses]:
-                missed_guesses.append(input_text)
-                session['missed_guesses'] = missed_guesses
+            # Traduction FR -> EN
+            search_input = translate_text_safe(input_text, source_lang='FR', target_lang='EN-GB').lower()
 
-        # Reset du champ
+            matched_ingredient = None
+            for ingredient in all_ingredients:
+                if search_input == ingredient or search_input in ingredient.split() or input_text in ingredient.split():
+                    matched_ingredient = ingredient
+                    break
+
+            if matched_ingredient:
+                ingredient_display = matched_ingredient
+                if ingredient_display.lower() not in [ing.lower() for ing in found_ingredients]:
+                    found_ingredients.append(ingredient_display)
+                    session['found_ingredients'] = found_ingredients
+                    message = f"✅ Oui ! Le cocktail contient {ingredient_display}."
+                else:
+                    message = f"🤔 Vous avez déjà trouvé {ingredient_display}."
+            else:
+                message = f"❌ Ce n'est pas un ingrédient de la recette."
+                if input_text not in [mg.lower() for mg in missed_guesses]:
+                    missed_guesses.append(input_text)
+                    session['missed_guesses'] = missed_guesses
+
+        # Vérification victoire après ce POST
+        if len(found_ingredients) == len(all_ingredients):
+            time_taken = os.times().elapsed - session.get('start_time', 0)
+            score = calculate_score(time_taken)
+            session['game_over'] = True
+            session['final_score'] = score
+            session['final_time'] = round(time_taken, 2)
+            session['final_ingredients'] = found_ingredients
+            message = f"🎉 Gagné ! Votre score est de {score} points en {session['final_time']} secondes et {attempts} essais. Entrez votre nom pour enregistrer votre performance !"
+
         guess_form.guess.data = ''
 
-    # Rendu du template
+    # --- Enregistrement du nom si game_over ---
+    if session.get('game_over', False) and name_form.validate_on_submit():
+        return save_score_and_redirect(name_form)
+
     return render_template(
         'form.html',
         guess_form=guess_form,
@@ -256,17 +233,29 @@ def form():
         attempts=attempts,
         cocktail_full_name=cocktail_full_name,
         cocktail_image_url=cocktail_image_url,
-        game_over=game_over,  # Ceci est maintenant True si la victoire vient d'être déclenchée
+        game_over=session.get('game_over', False),
         final_score=session.get('final_score', 0),
         final_time=session.get('final_time', 0),
         final_ingredients=session.get('final_ingredients', [])
     )
 
-def calculate_score(attempts, time_taken):
-    """Calcule un score basé sur le temps et les essais."""
-    # Score simple : 1000 / (tentatives + temps en secondes / 10)
-    score = 1000 / (attempts + time_taken / 10)
-    return round(score, 0)  # Retourne un entier
+
+def calculate_score(time_taken):
+    """
+    Calcule le score uniquement selon le temps :
+    - <30s : 3 points
+    - 30-90s : 2 points
+    - 90-180s : 1 point
+    - >180s : 0 point
+    """
+    if time_taken < 30:
+        return 3
+    elif time_taken < 90:
+        return 2
+    elif time_taken < 180:
+        return 1
+    else:
+        return 0
 
 
 def save_score_and_redirect(name_form):
