@@ -145,15 +145,8 @@ def initialize_game_session():
     all_ingredients_set = extract_ingredients(cocktail_data)
     cocktail_name_en = cocktail_data['strDrink'].strip()
 
-    # Traduire le nom du cocktail en français pour l'affichage initial
-    translated_cocktail_name = translate_text_safe(
-        cocktail_name_en,
-        source_lang="EN",
-        target_lang="FR"
-    )
-
     session['cocktail_name'] = cocktail_name_en.lower()  # Nom anglais en minuscule pour la comparaison
-    session['cocktail_full_name'] = translated_cocktail_name  # Nom français pour l'affichage
+    session['cocktail_full_name'] = cocktail_name_en
     session['cocktail_image_url'] = cocktail_data.get('strDrinkThumb') or None
 
     session['all_ingredients'] = list(all_ingredients_set)
@@ -184,16 +177,46 @@ def form():
         session['attempts'] += 1
 
         # 1. Traduction de l'entrée utilisateur (FR -> EN) pour la recherche
-        # Utilisation de EN-US comme cible pour être le plus proche des noms de l'API TheCocktailDB
         search_input = translate_text_safe(input_text, source_lang='FR', target_lang='EN-US').lower()
+
+        # Le mot de recherche doit être strict (pas juste une lettre)
+        if len(search_input) < 2:
+            message = "❌ Veuillez entrer un ingrédient ou un nom complet d'au moins deux lettres."
+            session['attempts'] -= 1  # On n'incrémente pas pour les entrées trop courtes
+            form.guess.data = ''
+            return render_template('form.html', form=form, message=message,
+                                   found_ingredients=found_ingredients,
+                                   total_ingredients=len(all_ingredients),
+                                   attempts=attempts,
+                                   cocktail_full_name=cocktail_full_name,
+                                   cocktail_image_url=cocktail_image_url)
 
         # 2. Recherche de l'ingrédient
         matched_ingredient = None
+
+        # --- LOGIQUE DE CORRECTION DE LA RECHERCHE ---
+
+        # Itérer sur tous les ingrédients de la recette (qui sont en anglais et en minuscules)
         for ingredient_recipe in all_ingredients:
-            if search_input in ingredient_recipe or input_text in ingredient_recipe:
-                # Ajout de input_text pour un fallback immédiat si la traduction échoue
+
+            # A. Test de correspondance exacte : L'entrée traduite correspond exactement à l'ingrédient
+            if search_input == ingredient_recipe:
                 matched_ingredient = ingredient_recipe
                 break
+
+            # B. Test de correspondance de mot entier (utile pour les noms composés comme "Sweet and Sour Mix")
+            # On vérifie si l'entrée utilisateur (traduit) correspond à un mot dans la liste des mots de l'ingrédient
+            if search_input in ingredient_recipe.split():
+                matched_ingredient = ingredient_recipe
+                break
+
+            # C. Test de Fallback (Si la traduction a échoué mais que l'entrée FR correspond à un mot EN)
+            # Ceci est moins précis mais prévient les erreurs de traduction :
+            if input_text in ingredient_recipe.split():
+                matched_ingredient = ingredient_recipe
+                break
+
+        # --- FIN DE LA LOGIQUE DE CORRECTION ---
 
         if matched_ingredient:
             # L'ingrédient trouvé (Anglais) est traduit en Français pour l'affichage
@@ -206,8 +229,7 @@ def form():
                 session['found_ingredients'] = found_ingredients
 
                 if len(found_ingredients) == len(all_ingredients):
-                    message = f"🎉 Gagné ! Vous avez trouvé tous les ingrédients en {attempts} essais ! C'était le {cocktail_full_name}."
-                    # Récupère les noms anglais pour l'affichage final (si besoin)
+                    message = f"🎉 Gagné ! Vous avez trouvé tous les ingrédients en {attempts} essais ! C'était le **{cocktail_full_name}**."
                     final_ingredients = [translate_text_safe(ing, source_lang='FR', target_lang='EN') for ing in
                                          found_ingredients]
                     session.clear()
@@ -217,7 +239,7 @@ def form():
                                            cocktail_full_name=cocktail_full_name,
                                            cocktail_image_url=cocktail_image_url)
 
-                message = f"✅ Oui ! Le cocktail contient du **{ingredient_formatted}** (vous avez trouvé '{input_text}' qui est dans la recette)."
+                message = f"✅ Oui ! Le cocktail contient du **{ingredient_formatted}**."
 
             else:
                 message = f"🤔 Vous avez déjà trouvé le **{ingredient_formatted}**."

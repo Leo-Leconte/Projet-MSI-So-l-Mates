@@ -3,109 +3,139 @@
 {% block title %}Jeu du cocktail - Soûl-Mates {% endblock %}
 
 {% block content %}
-    <main>
+<section class="section">
+    <div class="container">
+
+        {# AFFICHE LES MESSAGES (SUCCESS, INFO, ERROR) #}
         {% if message %}
-            <div class="message {% if 'Gagné' in message %}success{% elif 'Oui' in message %}info{% else %}error{% endif %}">
-                <p>{{ message | safe }}</p>
+            {% set bulma_class = 'is-success' if 'Gagné' in message else ('is-info' if 'Oui' in message else 'is-danger') %}
+            <div class="notification {{ bulma_class }} is-light">
+                <p class="content">{{ message | safe }}</p>
             </div>
         {% endif %}
 
-        <section class="cocktail-visual">
-            {% if cocktail_image_url %}
-                <h2 style="text-align: center;">
-                    {% if game_over %} Cocktail Gagné ! {% else %} {{ cocktail_full_name }} {% endif %}
-                </h2>
-                <img src="{{ cocktail_image_url }}"
-                     alt="Image du cocktail"
-                     style="max-width: 200px; height: auto; border-radius: 8px; margin: 0 auto 20px; display: block;">
-            {% endif %}
-        </section>
+        <div class="columns is-centered">
+            <div class="column is-one-third has-text-centered">
+
+                {# VISUEL DU COCKTAIL #}
+                {% if cocktail_image_url %}
+                    <h2 class="title is-4">
+                        {% if game_over %} Cocktail Gagné ! 🎉 {% else %} {{ cocktail_full_name }} {% endif %}
+                    </h2>
+                    <figure class="image is-128x128" style="margin: 0 auto 20px;">
+                        <img src="{{ cocktail_image_url }}"
+                             alt="Image du cocktail"
+                             style="border-radius: 8px;">
+                    </figure>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr>
 
         {% if game_over %}
-            <section class="game-over-summary">
-
-                <h3>Recette complète :</h3>
-                <ul class="ingredient-list">
+            {# ÉCRAN DE VICTOIRE #}
+            <section class="game-over-summary has-text-centered">
+                <h3 class="title is-5">Recette complète :</h3>
+                <div class="tags are-large is-centered">
                     {% for ingredient in final_ingredients %}
-                        <li>{{ ingredient.title() }}</li>
+                        <span class="tag is-primary is-light">{{ ingredient.title() }}</span>
                     {% endfor %}
-                </ul>
-                <a href="{{ url_for('form') }}" class="button primary">Rejouer !</a>
+                </div>
+                <a href="{{ url_for('form') }}" class="button is-primary is-large is-rounded mt-5">Rejouer ! 🍹</a>
             </section>
 
         {% else %}
-            <section class="game-info">
-                <p>Tentatives : <span class="attempt-count">{{ attempts }}</span></p>
-                <p><a href="{{ url_for('abandon_game') }}" class="button danger">❌ Abandonner la partie</a></p>
-                <h2>Ingrédients Découverts ({{ found_ingredients|length }} / {{ total_ingredients }}) :</h2>
+            {# INTERFACE DE JEU #}
+            <div class="columns is-multiline">
 
-                <ul class="ingredient-list found">
-                    {% for ingredient in found_ingredients %}
-                        <li class="ingredient-item">{{ ingredient }}</li>
-                    {% else %}
-                        <li class="no-ingredients">Lancez-vous en proposant un ingrédient !</li>
-                    {% endfor %}
-                </ul>
-            </section>
-
-            <section class="guess-form-section">
-                <form method="POST" class="guess-form">
-                    {{ form.hidden_tag() }}
-
-                    <div class="form-group">
-                        {{ form.guess.label(class="form-label") }}
-                        {{ form.guess(class="form-input", placeholder="Ex: Gin ou Nom du Cocktail", size=50) }}
+                {# COLONNE GAUCHE: STATISTIQUES ET BOUTONS #}
+                <div class="column is-4">
+                    <div class="box has-text-centered">
+                        <p class="title is-3 is-spaced">
+                            <span id="timer" class="has-text-info">180</span>s
+                        </p>
+                        <p class="subtitle is-6">Temps restant</p>
                     </div>
 
-                    <button type="submit" class="button secondary">Vérifier / Deviner</button>
-                </form>
-            </section>
+                    <div class="box has-text-centered mt-4">
+                        <p class="title is-4 has-text-dark">{{ attempts }}</p>
+                        <p class="subtitle is-6">Tentatives</p>
+                    </div>
+
+                    <a href="{{ url_for('abandon_game') }}" class="button is-danger is-fullwidth mt-4">
+                        ❌ Abandonner la partie
+                    </a>
+                </div>
+
+                {# COLONNE DROITE: INGRÉDIENTS TROUVÉS ET FORMULAIRE #}
+                <div class="column is-8">
+                    <div class="box">
+                        <h2 class="title is-4">
+                            Ingrédients Découverts
+                            <span class="tag is-dark is-medium">
+                                {{ found_ingredients|length }} / {{ total_ingredients }}
+                            </span>
+                        </h2>
+
+                        <div class="tags are-medium">
+                            {% for ingredient in found_ingredients %}
+                                <span class="tag is-success">{{ ingredient }}</span>
+                            {% else %}
+                                <span class="tag is-light is-info">Lancez-vous en proposant un ingrédient !</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {# FORMULAIRE DE DEVINETTE #}
+                    <section class="guess-form-section">
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+
+                            <div class="field has-addons">
+                                <div class="control is-expanded">
+                                    {{ form.guess(class="input is-medium",
+                                                    placeholder="Ex: Gin, Rhum, ou Nom du Cocktail",
+                                                    autofocus=true) }}
+                                </div>
+                                <div class="control">
+                                    <button type="submit" class="button is-secondary is-medium">
+                                        Vérifier / Deviner
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
         {% endif %}
-    <!--Faudra suppr le br lol -->
-    <br>
-    <!--Tableau pour faire beau-->
-   <table>
-  <tr>
-    <th>Temps</th>
-    <th>Commentaire</th>
-    <th>Points</th>
-  </tr>
-  <tr>
-    <td>Moins de 30s</td>
-    <td>T'es trop chaud, ggz</td>
-    <td>3</td>
-  </tr>
-  <tr>
-    <td>Entre 30 et 90s</td>
-    <td>Bien joué, gg</td>
-    <td>2</td>
-  </tr>
-  <tr>
-    <td>Entre 90 et 180s</td>
-    <td>1 seul point...</td>
-    <td>1</td>
-  </tr>
-  <tr>
-    <td>Plus de 180s</td>
-    <td>Tu ne fais aucun effort, va réviser loser!</td>
-    <td>0</td>
-  </tr>
-</table>
+    </div>
+</section>
 
-    <div id="timer">180</div>
-    <script>
-        const timerElement = document.getElementById("timer");
-        let tempsRestant = 180;
-        function diminuerTemps() {
-            timerElement.innerText = tempsRestant; // affiche le temps dcp
+{# SCRIPT DU COMPTEUR #}
+<script>
+    const timerElement = document.getElementById("timer");
+    let tempsRestant = parseInt(timerElement.innerText); // Récupère le temps initial du DOM
 
-            tempsRestant--;
-            if (tempsRestant <= 0) {
-                timerElement.innerText = "temps écoulé bruh";
-            }
+    function diminuerTemps() {
+        if (tempsRestant < 0) {
+            clearInterval(intervalID);
+            timerElement.innerText = "Temps écoulé 💀";
+            // Optionnel : Déclencher l'abandon ou une notification de fin de partie ici
+            return;
         }
-        diminuerTemps();
-        const intervalID = setInterval(diminuerTemps, 1000); // ça appelle la fonction tt les 1 secondes
-    </script>
-    </main>
+
+        timerElement.innerText = tempsRestant;
+        tempsRestant--;
+    }
+
+    // Si la partie est terminée, n'active pas le timer
+    {% if not game_over %}
+        diminuerTemps(); // Exécute immédiatement la première fois
+        const intervalID = setInterval(diminuerTemps, 1000);
+    {% endif %}
+
+</script>
 {% endblock %}
