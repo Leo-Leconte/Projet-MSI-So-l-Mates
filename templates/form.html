@@ -44,6 +44,30 @@
                 </div>
                 <a href="{{ url_for('form') }}" class="button is-primary is-large is-rounded mt-5">Rejouer ! 🍹</a>
             </section>
+    {% if game_over %}
+        <section class="game-over-summary">
+            <h3>Recette complète :</h3>
+            <ul class="ingredient-list">
+                {% for ingredient in final_ingredients %}
+                    <li>{{ ingredient.title() }}</li>
+                {% endfor %}
+            </ul>
+
+            <p>Essais : {{ attempts }}</p>
+            <p>Score : {{ score }}</p>
+
+            <!-- Formulaire pour saisir le nom du joueur -->
+            <form method="POST" action="{{ url_for('fin') }}">
+                {{ name_form.hidden_tag() }}
+                <div class="field">
+                    {{ name_form.nom.label }}
+                    {{ name_form.nom(class="input", placeholder="Entrez votre nom") }}
+                </div>
+                <button type="submit" class="button primary">Enregistrer</button>
+            </form>
+
+            <a href="{{ url_for('form') }}" class="button secondary" style="margin-top: 15px;">Rejouer !</a>
+        </section>
 
         {% else %}
             {# INTERFACE DE JEU #}
