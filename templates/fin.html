@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Jeu du cocktail - Soûl-Mates {% endblock %}
+
+{% block content %}
+
+    <h2>Bravo ! 🎉</h2>
+    <p>Vous avez trouvé le cocktail : <strong>{{ cocktail }}</strong></p>
+    <p>Essais : {{ attempts }}</p>
+    <p>Score : {{ score }}</p>
+
+    <form method="POST" action="{{ url_for('fin') }}">
+        {{ form.hidden_tag() }}
+        <label for="nom">Votre nom :</label>
+        {{ form.nom(class="input", placeholder="Entrez votre nom") }}
+        <button type="submit" class="button">Enregistrer</button>
+    </form>
+
+{% endblock %}
