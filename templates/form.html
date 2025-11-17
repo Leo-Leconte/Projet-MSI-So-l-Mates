@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Jeu du cocktail - Soûl-Mates {% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+
+        {# AFFICHE LES MESSAGES (SUCCESS, INFO, ERROR) #}
+        {% if message %}
+            {% set bulma_class = 'is-success' if 'Gagné' in message else ('is-info' if 'Oui' in message else 'is-danger') %}
+            <div class="notification {{ bulma_class }} is-light">
+                <p class="content">{{ message | safe }}</p>
+            </div>
+        {% endif %}
+
+        <div class="columns is-centered">
+            <div class="column is-two-thirds has-text-centered">
+
+                {# VISUEL DU COCKTAIL #}
+                {% if cocktail_image_url %}
+                    <h2 class="title is-4">
+                        {% if game_over %} Cocktail Gagné ! 🎉 {% else %} Devinez le {{ cocktail_full_name }} {% endif %}
+                    </h2>
+                    <figure class="image is-128x128" style="margin: 0 auto 20px;">
+                        <img src="{{ cocktail_image_url }}"
+                             alt="Image du cocktail"
+                             style="border-radius: 8px;">
+                    </figure>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr>
+
+        {% if game_over %}
+            {# 🏆 ÉCRAN DE VICTOIRE ET ENREGISTREMENT DU SCORE #}
+            <section class="game-over-summary has-text-centered box">
+                <h3 class="title is-4 has-text-success">Victoire ! 🥳</h3>
+
+                <div class="columns is-mobile is-centered has-text-centered">
+                    <div class="column is-narrow">
+                        <p class="title is-5 has-text-info">{{ final_time }}s</p>
+                        <p class="subtitle is-7">Temps écoulé</p>
+                    </div>
+                    <div class="column is-narrow">
+                        <p class="title is-5 has-text-info">{{ attempts }}</p>
+                        <p class="subtitle is-7">Tentatives</p>
+                    </div>
+                    <div class="column is-narrow">
+                        <p class="title is-5 has-text-success">{{ final_score | round(0) }}</p>
+                        <p class="subtitle is-7">Score Final</p>
+                    </div>
+                </div>
+
+                <h3 class="title is-5 mt-4">Recette complète :</h3>
+                <div class="tags are-medium is-centered">
+                    {% for ingredient in final_ingredients %}
+                        <span class="tag is-primary">{{ ingredient }}</span>
+                    {% endfor %}
+                </div>
+
+                {# FORMULAIRE POUR SAISIR LE NOM DU JOUEUR #}
+                <form method="POST" action="{{ url_for('form') }}" class="mt-5">
+                    <h4 class="subtitle is-6">Enregistrez votre score :</h4>
+                    {{ name_form.hidden_tag() }}
+
+                    <div class="field is-grouped is-grouped-centered">
+                        <div class="control">
+                            {{ name_form.nom(class="input is-medium", placeholder="Votre nom", required=true) }}
+                        </div>
+                        <div class="control">
+                            <button type="submit" class="button is-primary is-medium">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <a href="{{ url_for('abandon_game') }}" class="button is-link is-light is-rounded mt-4">
+                    Rejouer ! 🍹
+                </a>
+            </section>
+
+        {% else %}
+            {# INTERFACE DE JEU (ACTIF) #}
+            <div class="columns is-multiline">
+
+                {# COLONNE GAUCHE: STATISTIQUES ET BOUTONS #}
+                <div class="column is-4">
+                    <div class="box has-text-centered">
+                        <p class="title is-3 is-spaced">
+                            <span id="timer" class="has-text-info">{{ 180 - elapsed_time if (180 - elapsed_time) > 0 else 0 }}</span>s
+                        </p>
+                        <p class="subtitle is-6">Temps restant</p>
+                    </div>
+
+                    <div class="box has-text-centered mt-4">
+                        <p class="title is-4 has-text-dark">{{ attempts }}</p>
+                        <p class="subtitle is-6">Tentatives</p>
+                    </div>
+
+                    <a href="{{ url_for('abandon_game') }}" class="button is-danger is-fullwidth mt-4">
+                        ❌ Abandonner la partie
+                    </a>
+                </div>
+
+                {# COLONNE DROITE: INGRÉDIENTS TROUVÉS ET FORMULAIRE #}
+                <div class="column is-8">
+                    <div class="box">
+                        <h2 class="title is-4">
+                            Ingrédients Découverts
+                            <span class="tag is-dark is-medium">
+                                {{ found_ingredients|length }} / {{ total_ingredients }}
+                            </span>
+                        </h2>
+
+                        <div class="tags are-medium">
+                            {% for ingredient in found_ingredients %}
+                                <span class="tag is-success">{{ ingredient }}</span>
+                            {% else %}
+                                <span class="tag is-light is-info">Lancez-vous en proposant un ingrédient !</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {# FORMULAIRE DE DEVINETTE #}
+                    <section class="guess-form-section">
+                        <form method="POST">
+                            {{ guess_form.hidden_tag() }}
+
+                            <div class="field has-addons">
+                                <div class="control is-expanded">
+                                    {{ guess_form.guess(class="input is-medium",
+                                                    placeholder="Ex: Gin, Rhum, ou Nom du Cocktail",
+                                                    autofocus=true) }}
+                                </div>
+                                <div class="control">
+                                    <button type="submit" class="button is-secondary is-medium">
+                                        Vérifier / Deviner
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{# SCRIPT DU COMPTEUR #}
+<script>
+    const timerElement = document.getElementById("timer");
+    let tempsRestant = parseInt(timerElement.innerText);
+    let intervalID;
+
+    function diminuerTemps() {
+        if (tempsRestant <= 0) {
+            clearInterval(intervalID);
+            timerElement.innerText = "Temps écoulé 💀";
+            // NOTE: Si le temps est écoulé, vous devriez idéalement soumettre un abandon auto.
+            return;
+        }
+
+        timerElement.innerText = tempsRestant;
+        tempsRestant--;
+    }
+
+    {% if not game_over %}
+        intervalID = setInterval(diminuerTemps, 1000);
+    {% endif %}
+</script>
+    </main>
+{% endblock %}

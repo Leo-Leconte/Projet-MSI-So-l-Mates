@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Soûl-Mates{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container has-text-centered">
+        <h1 class="title">Bienvenue sur Soûl-Mates </h1>
+        <h2 class="subtitle">Teste tes connaissances en cocktails et devine les recettes secrètes !</h2>
+        <a href="{{ url_for('form') }}" class="button custom-button is-large mt-5">
+            Commencer à deviner !
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="columns is-multiline is-centered">
+            <div class="column is-half">
+                <div class="box custom-box has-text-centered">
+                    <h3 class="title is-4">Comment ça marche ?</h3>
+                    <p>Chaque tour, on te montre une image et un nom de cocktail. Ton but, retrouver tous les ingrédients du cocktail !</p>
+                    <p>Tu as 180 secondes pour trouver. Plus tu es rapide, plus tu as de point, plus tu impressionnes les filles de ta region. 😉</p>
+                </div>
+            </div>
+            <div class="column is-half">
+                <div class="box custom-box has-text-centered">
+                    <h3 class="title is-4">Pour qui ?</h3>
+                    <p> Pour les +18 only ! (bah oui l'alcool, c'est pour les grands)</p>
+                    <p> Que tu sois débutant ou expert en cocktails, ce jeu est fait pour toi.</p>
+                    <p> Ce jeu est parfait pour découvrir de nouveaux cocktails.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+        {# BARÈME DES POINTS #}
+        <h3 class="title is-5 has-text-centered">Barème des Points</h3>
+        <table class="table is-bordered is-hoverable is-striped is-fullwidth has-text-centered">
+    <thead>
+        {# En-tête : Fond sombre pour le contraste, texte blanc #}
+        <tr class="has-background-grey-darker has-text-white">
+            <th class="has-text-white is-narrow">⌚ Temps</th>
+            <th class="has-text-white">💬 Niveau de performance</th>
+            <th class="has-text-white">⭐ Récompense</th>
+        </tr>
+    </thead>
+    <tbody>
+        {# Niveau 3 POINTS : EXCELLENCE - Texte accentué #}
+        <tr>
+            <td class="has-text-weight-bold has-text-primary">Moins de 30s</td>
+            <td class="has-text-weight-semibold has-text-success">T'es trop chaud, ggz</td>
+            <td class="has-text-weight-semibold has-text-success">3 points</td>
+        </tr>
+
+        {# Niveau 2 POINTS : BON #}
+        <tr>
+            <td class="has-text-weight-bold has-text-info">Entre 30s et 1:30 (90s)</td>
+            <td class="has-text-weight-semibold has-text-info">Bien joué, gg</td>
+            <td class="has-text-weight-semibold has-text-info">2 points</td>
+        </tr>
+
+        {# Niveau 1 POINT : PASSABLE #}
+        <tr>
+            <td class="has-text-weight-bold has-text-warning">Entre 1:30 et 3:00 (180s)</td>
+            <td class="has-text-weight-semibold has-text-warning">Essaye encore t'es trop nul (baise ta mère)</td>
+            <td class="has-text-weight-semibold has-text-warning">1 point</td>
+        </tr>
+
+        {# Niveau 0 POINTS : ÉCHEC / FIN DU TEMPS #}
+        <tr>
+            <td class="has-text-weight-bold has-text-danger">Plus de 3:00 (180s)</td>
+            <td class="has-text-weight-semibold has-text-danger">Tu ne fais aucun effort, va réviser loser!</td>
+            <td class="has-text-weight-semibold has-text-danger"> 0 points</td>
+        </tr>
+    </tbody>
+</table>
+<section class="section">
+    <div class="container has-text-centered">
+        <div class="box custom-box">
+            <h3 class="title is-4">Nos conseils pour gagner</h3>
+            <ul>
+                <li>Apprends tous les cocktails par cœur !</li>
+                <li>Boit un max de cocktails différents ! (Avec modération bien sûr 😉)</li>
+                <li>Try-hard un max pour monter le classement et impressionner tous tes amis !</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Classement - Soûl-Mates{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="box p-6 custom-box">
+      <h1 class="title has-text-centered has-text-light mb-5">🏆 Classement des Joueurs</h1>
+
+      <div class="table-container has-text-centered">
+        <table class="table is-narrow is-hoverable is-fullwidth custom-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Cocktail</th>
+              <th>Score</th>
+              <th>Essais</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if joueurs %}
+              {% for joueur in joueurs %}
+                <tr>
+                  <td>{{ joueur[0] }}</td>
+                  <td>{{ joueur[3] }}</td>
+                  <td>{{ joueur[1] }}</td>
+                  <td>{{ joueur[2] }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="has-text-grey-light">Aucun joueur enregistré</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
