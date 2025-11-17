@@ -1,3 +1,5 @@
+import time
+
 import requests
 from flask_wtf import FlaskForm
 from wtforms import StringField
@@ -8,7 +10,6 @@ import os
 import deepl
 
 app = Flask(__name__)
-# IMPORTANT: Mettre debug=True pour voir les erreurs DeepL en console
 app.config['SECRET_KEY'] = '1234567890'
 app.debug = True
 
@@ -17,11 +18,11 @@ translator = deepl.Translator(DEEPL_API_KEY)
 
 
 @app.route('/')
-def index():
+def index():  # put application's code here
     return render_template('index.html')
 
 
-# Supprime la base à chaque lancement (À enlever en prod)
+# Supprime la base à chaque lancement
 if os.path.exists('data.db'):
     os.remove('data.db')
 
@@ -73,7 +74,6 @@ create_table()
 def afficher_scores():
     con = get_db_connection()
     cur = con.cursor()
-    # Le score est défini comme (total_ingredients * 100) / tentatives.
     cur.execute('SELECT Nom, Score, Essais, Cocktail FROM Joueur ORDER BY Score DESC')
     joueurs = cur.fetchall()
     con.close()
@@ -84,6 +84,7 @@ class NameForm(FlaskForm):
     nom = StringField('Votre nom', validators=[DataRequired()])
 
 
+# code de Max
 class GuessForm(FlaskForm):
     guess = StringField('Entrez un ingrédient ou devinez le Cocktail', validators=[DataRequired()])
 
@@ -104,6 +105,7 @@ def extract_ingredients(cocktail_data):
 def translate_text_safe(text: str, source_lang: str, target_lang: str) -> str:
     if not text:
         return ""
+
     if source_lang.upper().startswith('EN'):
         source_lang = 'EN'
     try:
@@ -139,10 +141,9 @@ def initialize_game_session():
     session['attempts'] = 0
     session['game_over'] = False
     session['final_score'] = 0
-    session['start_time'] = os.times().elapsed  # Stocker le temps de début
 
+    session['start_time'] = time.time()
 
-# --- Routes de l'application ---
 
 # --- Routes de l'application ---
 
@@ -159,13 +160,18 @@ def form():
     found_ingredients = session['found_ingredients']
     missed_guesses = session['missed_guesses']
     attempts = session['attempts']
+
+    start_time = session.get('start_time', time.time())
+    elapsed_time = int(time.time() - start_time)  # Temps écoulé réel
+    session['elapsed'] = elapsed_time
+
     cocktail_full_name = session.get('cocktail_full_name')
     cocktail_image_url = session.get('cocktail_image_url')
 
     # --- Vérification victoire dès le GET ---
     if len(found_ingredients) == len(all_ingredients) and not session.get('game_over', False):
         # Calculer score si besoin
-        time_taken = os.times().elapsed - session.get('start_time', 0)
+        time_taken = time.time() - session.get('start_time', 0)
         score = calculate_score(time_taken)
         session['game_over'] = True
         session['final_score'] = score
@@ -209,7 +215,7 @@ def form():
 
         # Vérification victoire après ce POST
         if len(found_ingredients) == len(all_ingredients):
-            time_taken = os.times().elapsed - session.get('start_time', 0)
+            time_taken = time.time() - session.get('start_time', 0)
             score = calculate_score(time_taken)
             session['game_over'] = True
             session['final_score'] = score
@@ -234,6 +240,8 @@ def form():
         cocktail_full_name=cocktail_full_name,
         cocktail_image_url=cocktail_image_url,
         game_over=session.get('game_over', False),
+        score=session.get('score', 0),
+        elapsed_time=session.get('elapsed', 0),
         final_score=session.get('final_score', 0),
         final_time=session.get('final_time', 0),
         final_ingredients=session.get('final_ingredients', [])
@@ -248,11 +256,13 @@ def calculate_score(time_taken):
     - 90-180s : 1 point
     - >180s : 0 point
     """
-    if time_taken < 30:
+    time_taken_int = int(time_taken)
+
+    if time_taken_int < 30:
         return 3
-    elif time_taken < 90:
+    elif time_taken_int < 90:
         return 2
-    elif time_taken < 180:
+    elif time_taken_int < 180:
         return 1
     else:
         return 0

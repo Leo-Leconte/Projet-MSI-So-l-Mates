@@ -90,7 +90,7 @@
                 <div class="column is-4">
                     <div class="box has-text-centered">
                         <p class="title is-3 is-spaced">
-                            <span id="timer" class="has-text-info">180</span>s
+                            <span id="timer" class="has-text-info">{{ 180 - elapsed_time if (180 - elapsed_time) > 0 else 0 }}</span>s
                         </p>
                         <p class="subtitle is-6">Temps restant</p>
                     </div>
@@ -156,6 +156,7 @@
 <script>
     const timerElement = document.getElementById("timer");
     let tempsRestant = parseInt(timerElement.innerText);
+    let intervalID;
 
     function diminuerTemps() {
         if (tempsRestant <= 0) {
@@ -170,9 +171,8 @@
     }
 
     {% if not game_over %}
-        diminuerTemps();
-        const intervalID = setInterval(diminuerTemps, 1000);
+        intervalID = setInterval(diminuerTemps, 1000);
     {% endif %}
-
 </script>
+    </main>
 {% endblock %}
